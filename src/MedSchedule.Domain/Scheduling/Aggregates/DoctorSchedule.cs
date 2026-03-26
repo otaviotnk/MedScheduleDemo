@@ -67,8 +67,8 @@ namespace MedSchedule.Domain.Scheduling.Aggregates
 
         private bool IsWithinWorkingHours(TimeSlot slot)
         {
-            var startTime = TimeOnly.FromDateTime(slot.Start.LocalDateTime);
-            var endTime = TimeOnly.FromDateTime(slot.End.LocalDateTime);
+            var startTime = TimeOnly.FromDateTime(slot.Start.UtcDateTime);
+            var endTime = TimeOnly.FromDateTime(slot.End.UtcDateTime);
             return startTime >= WorkdayStart && endTime <= WorkdayEnd;
         }
     }

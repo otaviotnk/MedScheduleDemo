@@ -1,7 +1,4 @@
 ﻿using MedSchedule.Domain.Shared;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MedSchedule.Domain.Scheduling.ValueObjects
 {

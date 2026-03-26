@@ -1,221 +1,155 @@
-# MedSchedule 📅
+# MedSchedule
 
-Um sistema robusto de **agendamento de consultas médicas** construído com arquitetura **Domain-Driven Design (DDD)**, oferecendo gestão avançada de agenda, integração com convênios, bloqueios de horário, confirmação multicanal e fila de espera automática.
+API de agendamento médico construída com **.NET 10**, **DDD** e **Wolverine** como engine de CQRS e Outbox. O projeto resolve um problema real: clínicas de médio porte não têm sistemas que lidem com conflitos de agenda, convênios e fila de espera num único lugar — sem depender de plataformas de terceiros.
 
-## 🎯 Visão Geral
-
-MedSchedule é uma solução enterprise-grade para clínicas e hospitais que necessitam de um sistema confiável para gerenciar consultas médicas, lidar com complexidades de agenda médica e otimizar a utilização de recursos.
-
-### Principais Funcionalidades
-
-- ✅ **Agendamento de Consultas** - Reserva segura de horários com validação de disponibilidade
-- 📋 **Gestão de Agenda** - Visualização e controle completo de calendários médicos
-- 💳 **Integração com Convênios** - Suporte a múltiplos planos de saúde
-- 🚫 **Bloqueios de Horário** - Períodos indisponíveis (férias, pausas, manutenção)
-- ✔️ **Confirmação Multicanal** - SMS, Email e notificações push
-- ⏳ **Fila de Espera Automática** - Gerenciamento inteligente de cancelamentos
-- 🔄 **Gestão de Conflitos** - Resolução automática de duplicações e sobreposições
-- ❌ **Cancelamentos** - Políticas configuráveis e notificações
-
-## 🏗️ Arquitetura DDD
-
-O projeto segue os princípios de **Domain-Driven Design**, focando na modelagem do domínio de negócio:
-
-```
-MedSchedule/
-├── src/
-│   ├── MedSchedule.Api/           # Camada de Apresentação (REST API)
-│   ├── MedSchedule.Application/   # Camada de Aplicação (Use Cases)
-│   ├── MedSchedule.Domain/        # Camada de Domínio (Lógica Core)
-│   └── MedSchedule.Infrastructure/ # Camada de Infraestrutura (Persistência)
-└── tests/
-    └── MedSchedule.Tests/         # Testes automatizados
-```
-
-## 💎 O Que Agrega Valor
-
-### 1. **Rich Domain Model**
-Entidades e agregados que encapsulam a lógica complexa de domínio, não apenas dados. O modelo de domínio reflete a realidade do negócio médico.
-
-```csharp
-// Exemplo: Agregado de Consulta com lógica de negócio
-public class Appointment : AggregateRoot
-{
-    public void Confirm() { /* validações e estado */ }
-    public void Cancel() { /* regras de cancelamento */ }
-    public bool CanBeRescheduled() { /* lógica de negócio */ }
-}
-```
-
-### 2. **Value Objects**
-Objetos imutáveis que representam conceitos do domínio, garantindo type-safety e validação em tempo de compilação.
-
-```csharp
-// Exemplos:
-public record MedicalLicense { }
-public record TimeSlot { }
-public record PatientContact { }
-```
-
-### 3. **Anti-Corruption Layer**
-Isolamento entre o domínio puro e sistemas externos (convênios, provedores de SMS/Email). Proteção contra mudanças em APIs externas.
-
-```csharp
-// Tradução de contratos externos para o domínio
-public interface IInsuranceProviderAdapter { }
-public interface INotificationGateway { }
-```
-
-### 4. **Domain Services**
-Operações complexas que envolvem múltiplas entidades/agregados, implementadas como serviços de domínio com lógica de negócio pura.
-
-```csharp
-// Exemplos:
-public class AppointmentSchedulingService { }
-public class WaitingListProcessor { }
-public class ConflictResolutionService { }
-```
-
-## 🚀 Começando
-
-### Pré-requisitos
-- .NET 10+
-- Visual Studio 2024+ ou VS Code
-- SQL Server (ou banco configurado)
-
-### Instalação
-
-```bash
-# Clone o repositório
-git clone https://github.com/seu-usuario/MedSchedule.git
-cd MedSchedule
-
-# Restaure as dependências
-dotnet restore
-
-# Configure o banco de dados
-dotnet ef database update
-
-# Execute a API
-dotnet run --project src/MedSchedule.Api
-```
-
-A API estará disponível em `https://localhost:5001`
-
-## 📚 Estrutura de Pacotes
-
-### MedSchedule.Domain
-Contém a lógica de negócio pura:
-- Entidades e Agregados
-- Value Objects
-- Domain Services
-- Interfaces (Repositories, Gateways)
-- Domain Events
-
-### MedSchedule.Application
-Camada de caso de uso:
-- Application Services (Use Cases)
-- DTOs (Data Transfer Objects)
-- Mapeadores (Automapper)
-- Handlers de Domain Events
-
-### MedSchedule.Infrastructure
-Implementações técnicas:
-- Repositories (EF Core)
-- Adapters para sistemas externos
-- Gateway de notificações
-- Configuração de banco de dados
-
-### MedSchedule.Api
-Interface com cliente:
-- Controllers REST
-- Middleware
-- Configuration de DI
-
-## 🧪 Testes
-
-```bash
-# Execute todos os testes
-dotnet test
-
-# Execute com cobertura
-dotnet test /p:CollectCoverage=true
-
-# Testes específicos
-dotnet test --filter "MethodName=TestAppointmentScheduling"
-```
-
-## 🔑 Padrões e Principios
-
-- **DDD** - Domain-Driven Design
-- **Clean Architecture** - Separação de responsabilidades
-- **SOLID** - S.O.L.I.D principles
-- **Repository Pattern** - Abstração de persistência
-- **Dependency Injection** - IoC Container
-- **Domain Events** - Comunicação entre agregados
-- **Value Objects** - Type-safe e imutável
-
-## 📖 Conceitos Chave
-
-### Agregado (Appointment)
-Raiz do agregado `Appointment` gerencia toda a lógica de consultas, incluindo:
-- Agendamento
-- Confirmação
-- Cancelamento
-- Adiamento
-- Resolução de conflitos
-
-### Eventos de Domínio
-- `AppointmentScheduled`
-- `AppointmentConfirmed`
-- `AppointmentCancelled`
-- `WaitingListSlotAvailable`
-
-### Serviços de Domínio
-- `AppointmentSchedulingService` - Lógica complexa de agendamento
-- `WaitingListProcessor` - Processamento automático de fila
-- `ConflictResolutionService` - Resolução de conflitos
-
-## 🔐 Camada Anti-Corrupção
-
-Interfaces que isolam o domínio:
-- `IInsuranceProviderRepository` - Integração com convênios
-- `INotificationGateway` - Envio de SMS/Email
-- `ICalendarProvider` - Sincronização de calendários externos
-
-## 📝 Exemplo de Uso
-
-```csharp
-// Agendar uma consulta
-var request = new ScheduleAppointmentCommand
-{
-    PatientId = patientId,
-    DoctorId = doctorId,
-    DesiredDateTime = dateTime,
-    InsuranceProvider = "Unimed"
-};
-
-var appointment = await appointmentService.ScheduleAsync(request);
-```
-
-## 🤝 Contribuindo
-
-Contribuições são bem-vindas! Por favor:
-
-1. Fork o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abra um Pull Request
-
-## 📄 Licença
-
-Este projeto está licenciado sob a MIT License - veja o arquivo [LICENSE](LICENSE) para detalhes.
-
-## 📞 Contato
-
-Para dúvidas ou sugestões sobre o projeto, abra uma issue ou entre em contato.
+> Developed by [Otavio Rockenbach](https://github.com/otaviotnk)
 
 ---
 
-**Desenvolvido com ❤️ usando DDD e .NET 10**
+## Por que este projeto existe
+
+A maioria dos projetos de portfólio com DDD aplica os padrões de forma superficial — entidades anêmicas, regras de negócio em services, domain events como decoração. Este projeto inverte isso:
+
+- As **invariantes vivem nos aggregates** — não existe forma de criar um `Appointment` inválido
+- **`TimeSlot`** encapsula a regra de sobreposição — nenhum service precisa reimplementar essa lógica
+- **`DoctorSchedule`** existe como aggregate separado porque o `Appointment` não tem visibilidade dos outros horários do médico
+- **Domain events** são levantados dentro dos aggregates e publicados via **Outbox** — garantia de entrega mesmo se o broker cair
+
+---
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Runtime | .NET 10 |
+| CQRS + Outbox | [Wolverine](https://wolverine.netlify.app/) |
+| ORM | Entity Framework Core 10 |
+| Banco de dados | PostgreSQL 16 |
+| Documentação | Scalar + OpenAPI |
+| Logs | Serilog |
+| Testes | xUnit + FluentAssertions + Bogus + NSubstitute |
+| Containers | Docker + Docker Compose |
+
+---
+
+## Arquitetura
+
+```
+src/
+├── MedSchedule.Domain          # Aggregates, Value Objects, Domain Events, interfaces de repositório
+├── MedSchedule.Application     # Commands, Queries, Handlers (Wolverine)
+├── MedSchedule.Infrastructure  # EF Core, repositórios, configuração do Outbox
+└── MedSchedule.Api             # Endpoints (Wolverine.Http), Middleware, Program.cs
+```
+
+O Domain não tem nenhuma dependência externa — zero pacotes NuGet, zero referências a EF Core ou qualquer framework. É C# puro, testável sem infraestrutura.
+
+### Bounded Contexts
+
+```
+Scheduling     ← Core domain — lógica mais rica, onde o dinheiro está
+Identity       ← Supporting domain — pacientes e médicos
+Insurance      ← Supporting domain — convênios e cobertura
+Waitlist       ← Supporting domain — fila de espera com promoção automática
+Notifications  ← Generic subdomain — email/SMS via eventos
+```
+
+### Fluxo de agendamento
+
+```
+POST /appointments
+  → ScheduleAppointmentCommand
+    → DoctorSchedule.IsAvailable(timeSlot)     # verifica conflito
+    → Appointment.Schedule(...)                 # cria aggregate, valida invariantes
+    → DoctorSchedule.ReserveSlot(...)           # reserva atomicamente
+    → Outbox (mesmo commit)
+      → AppointmentScheduled event
+        → Notifications context
+        → Waitlist context
+```
+
+---
+
+## Decisões arquiteturais
+
+**Wolverine em vez de MediatR**
+O Wolverine descobre handlers por convenção — sem interfaces `IRequest<T>` ou decoradores. Mais importante: o suporte nativo a Outbox com PostgreSQL elimina a necessidade de bibliotecas extras como Hangfire ou Quartz para garantir entrega de eventos.
+
+**`DoctorSchedule` como aggregate separado**
+O `Appointment` não tem visibilidade dos outros agendamentos do médico. A regra "médico não pode ter dois horários sobrepostos" pertence a quem conhece todos os slots — o `DoctorSchedule`. Colocar essa lógica no `Appointment` seria um erro clássico de modelagem.
+
+**`TimeSlot` como Value Object**
+A regra de sobreposição (`OverlapsWith`) vive no Value Object, não num Domain Service. Isso permite testar a lógica de conflito de horário sem nenhum aggregate ou infraestrutura envolvida.
+
+**`BlockedSlots` como JSONB**
+A agenda de um médico raramente ultrapassa 20 slots por dia. Uma tabela separada adicionaria complexidade sem benefício real para esse volume. É uma decisão pragmática consciente — não descuido.
+
+**`DomainException` → HTTP 422**
+Erros de regra de negócio são esperados e controlados. O middleware `DomainExceptionMiddleware` os converte em `422 Unprocessable Entity` com body no formato Problem Details — sem vazar stack traces, sem tratar como bug o que é fluxo normal.
+
+---
+
+## Como rodar
+
+**Pré-requisitos:** .NET 10 SDK, Docker Desktop
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/otaviotnk/medschedule
+cd medschedule
+
+# 2. Sobe o banco
+docker-compose up -d
+
+# 3. Aplica as migrations
+dotnet ef database update \
+  --project src/MedSchedule.Infrastructure \
+  --startup-project src/MedSchedule.Api
+
+# 4. Roda a API
+dotnet run --project src/MedSchedule.Api
+```
+
+Acessa a documentação interativa em `http://localhost:5000/scalar`.
+
+---
+
+## Testes
+
+```bash
+dotnet test
+```
+
+```
+MedSchedule.Tests (26 testes)
+├── AppointmentTests   (12) ✓
+├── DoctorScheduleTests (5) ✓
+└── TimeSlotTests       (9) ✓
+```
+
+Os testes cobrem o Domain diretamente — sem mocks de infraestrutura, sem banco em memória. Se as regras de negócio quebram, os testes quebram.
+
+---
+
+## Endpoints
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/appointments` | Agenda uma consulta |
+| `GET` | `/appointments/{id}` | Busca uma consulta |
+| `POST` | `/appointments/{id}/confirm` | Confirma uma consulta |
+| `POST` | `/appointments/{id}/cancel` | Cancela com motivo |
+| `POST` | `/appointments/{id}/reschedule` | Reagenda para novo horário |
+
+---
+
+## Regras de negócio implementadas
+
+- Consulta não pode ser agendada no passado
+- Consulta deve ter no mínimo 15 minutos e no máximo 8 horas
+- Médico não pode ter dois agendamentos sobrepostos
+- Cancelamento com menos de 24h de antecedência é marcado como tardio
+- Não é possível cancelar uma consulta já concluída ou com no-show
+- Reagendamento para o mesmo horário é rejeitado
+- No-show só pode ser registrado após o horário da consulta
+- Motivo de cancelamento é validado contra lista fechada de valores
