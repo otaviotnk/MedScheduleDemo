@@ -1,16 +1,14 @@
-﻿using MedSchedule.Api.Middleware;
+﻿using MedSchedule.Api.Auth;
+using MedSchedule.Api.Middleware;
 using MedSchedule.Application.Auth;
 using MedSchedule.Domain.Scheduling.Repositories;
 using MedSchedule.Infrastructure.Identity;
 using MedSchedule.Infrastructure.Persistence;
 using MedSchedule.Infrastructure.Persistence.Repositories;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
-using System.Text;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.Http;
@@ -30,7 +28,6 @@ try
     var connectionString = builder.Configuration.GetConnectionString("MedScheduleContext");
     var identityConnectionString = builder.Configuration.GetConnectionString("IdentityConnection");
 
-    // ── EF Core ──────────────────────────────────────────────────────
     builder.Services.AddDbContext<MedScheduleDbContext>(opts =>
         opts.UseNpgsql(connectionString)
             .UseCamelCaseNamingConvention());
@@ -40,18 +37,17 @@ try
             .UseCamelCaseNamingConvention());
 
     builder.Services
-        .AddIdentity<ApplicationUser, IdentityRole>()
+        .AddIdentityCore<ApplicationUser>()
+        .AddRoles<IdentityRole>()
+        .AddSignInManager()
         .AddEntityFrameworkStores<IdentityDbContext>()
         .AddDefaultTokenProviders();
 
-    // ── Repositórios ─────────────────────────────────────────────────
     builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
     builder.Services.AddScoped<IDoctorScheduleRepository, DoctorScheduleRepository>();
     builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+    builder.Services.AddScoped<ITokenService, TokenService>();
 
-
-
-    // ── Wolverine ────────────────────────────────────────────────────
     builder.Host.UseWolverine(opts =>
     {
         // Outbox nativo — garante entrega dos domain events mesmo se o broker cair
@@ -67,45 +63,33 @@ try
         opts.Policies.UseDurableLocalQueues();
     });
 
-    // ── API ──────────────────────────────────────────────────────────
     builder.Services.AddOpenApi();
     builder.Services.AddWolverineHttp();
 
-    builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+    if (builder.Environment.IsDevelopment())
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
+        builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+    }
 
-            ValidIssuer = "medschedule",
-            ValidAudience = "medschedule",
+    AuthConfiguration.AddAuthConfiguration(builder.Services, builder.Configuration);
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes("SUA_CHAVE_SUPER_SECRETA"))
-        };
-    });
-
-    builder.Services.AddAuthorization();
-
-    var app = builder.Build();    
+    var app = builder.Build();
 
     app.UseMiddleware<DomainExceptionMiddleware>();
     app.UseSerilogRequestLogging();
 
+    using var contextScope = app.Services.CreateScope();
+
     if (app.Environment.IsDevelopment())
     {
-        using var migrationScope = app.Services.CreateScope();
-        var dbContext = migrationScope.ServiceProvider.GetRequiredService<MedScheduleDbContext>();
+        var dbContext = contextScope.ServiceProvider.GetRequiredService<MedScheduleDbContext>();
         dbContext.Database.Migrate();
 
         app.MapOpenApi();
         app.MapScalarApiReference();
     }
+
+    await AuthConfiguration.SeedAuthRoles(contextScope.ServiceProvider);
 
     app.MapWolverineEndpoints();
 

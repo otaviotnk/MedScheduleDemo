@@ -1,5 +1,6 @@
 ﻿using MedSchedule.Application.Scheduling.Commands;
 using MedSchedule.Application.Scheduling.Queries;
+using Microsoft.AspNetCore.Authorization;
 using Wolverine;
 using Wolverine.Http;
 
@@ -7,12 +8,14 @@ namespace MedSchedule.Api.Endpoints
 {
     public static class AppointmentEndpoints
     {
+        [Authorize]
         [WolverinePost("/appointments")]
         public static async Task<ScheduleAppointmentResult> Schedule(ScheduleAppointmentCommand command, IMessageBus bus)
         {
             return await bus.InvokeAsync<ScheduleAppointmentResult>(command);
         }
 
+        [Authorize]
         [WolverineGet("/appointments/{id:guid}")]
         public static async Task<IResult> GetById(Guid id, IMessageBus bus)
         {

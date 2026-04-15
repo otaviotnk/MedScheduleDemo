@@ -4,11 +4,9 @@ namespace MedSchedule.Infrastructure.Identity
 {
     public class RoleSeeder
     {
-        public static async Task Seed(RoleManager<IdentityRole> roleManager)
+        public static async Task SeedAsync(RoleManager<IdentityRole> roleManager)
         {
-            string[] roles = ["Admin", "User"];
-
-            foreach (var role in roles)
+            foreach (var role in AppRoles.All)
             {
                 if (!await roleManager.RoleExistsAsync(role))
                     await roleManager.CreateAsync(new IdentityRole(role));

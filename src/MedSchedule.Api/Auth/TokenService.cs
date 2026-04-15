@@ -1,4 +1,4 @@
-﻿using MedSchedule.Infrastructure.Identity;
+﻿using MedSchedule.Application.Auth;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -7,21 +7,23 @@ using System.Text;
 
 namespace MedSchedule.Api.Auth
 {
-    public class TokenService
+    public class TokenService(IConfiguration configuration) : ITokenService
     {
-        public string GenerateToken(ApplicationUser user, IList<string> roles)
+        public string GenerateToken(UserTokenInfo user)
         {
-            // claims
-            var claims = new List<Claim>
-        {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-            new Claim(ClaimTypes.Name, user.UserName!)
-        };
+            var jwtSettings = configuration.GetSection("Jwt");
+            var secretKey = configuration["Jwt:SecretKey"] ?? throw new InvalidOperationException("Jwt:SecretKey não configurada.");
 
-            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+            var claims = new List<Claim>
+            {
+                new(JwtRegisteredClaimNames.Sub, user.Id),
+                new(ClaimTypes.Name, user.UserName)
+            };
+
+            claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes("SUA_CHAVE_SUPER_SECRETA"));
+                Encoding.UTF8.GetBytes(secretKey));
 
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 

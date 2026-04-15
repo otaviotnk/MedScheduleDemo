@@ -10,8 +10,8 @@ namespace MedSchedule.Api.Auth
     public class AuthEndpoints
     {
         private const string Base = "/auth";
-        private const string USER_ROLE = "User";
-        private readonly static string[] _allowedRoles = [USER_ROLE];
+        private const string UserRole = "User";
+        private readonly static string[] _allowedRoles = [AppRoles.User, AppRoles.Admin, AppRoles.Doctor, AppRoles.Patient];
 
         [WolverinePost($"{Base}/register")]
         public static async Task<IResult> Register(RegisterRequest request, UserManager<ApplicationUser> userManager)
@@ -31,7 +31,7 @@ namespace MedSchedule.Api.Auth
             if (!result.Succeeded)
                 return Results.BadRequest(result.Errors);
 
-            await userManager.AddToRoleAsync(user, USER_ROLE);
+            await userManager.AddToRoleAsync(user, UserRole);
 
             return Results.Ok();
         }
@@ -41,8 +41,8 @@ namespace MedSchedule.Api.Auth
             LoginRequest request,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            TokenService tokenService,
-            IdentityDbContext db)
+            ITokenService tokenService,
+            IAuthRepository authRepository)
         {
             var user = await userManager.FindByEmailAsync(request.Email);
 
@@ -56,17 +56,10 @@ namespace MedSchedule.Api.Auth
 
             var roles = await userManager.GetRolesAsync(user);
 
-            var jwt = tokenService.GenerateToken(user, roles);
+            var jwt = tokenService.GenerateToken(new UserTokenInfo(user.Id, user.UserName, roles.ToList()));
             var refreshToken = tokenService.GenerateRefreshToken();
 
-            db.RefreshTokens.Add(new RefreshToken
-            {
-                Token = refreshToken,
-                UserId = user.Id,
-                Expiration = DateTime.UtcNow.AddDays(7)
-            });
-
-            await db.SaveChangesAsync();
+            await authRepository.AddRefreshTokenAsync(user.Id, refreshToken, DateTime.UtcNow.AddDays(7));
 
             return Results.Ok(new
             {
