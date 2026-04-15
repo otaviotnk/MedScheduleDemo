@@ -1,9 +1,6 @@
 ﻿using MedSchedule.Domain.Scheduling.Events;
 using MedSchedule.Domain.Scheduling.ValueObjects;
 using MedSchedule.Domain.Shared;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MedSchedule.Domain.Scheduling.Aggregates
 {
@@ -19,7 +16,6 @@ namespace MedSchedule.Domain.Scheduling.Aggregates
         public DateTimeOffset CreatedAt { get; private set; }
         public DateTimeOffset? UpdatedAt { get; private set; }
 
-        // Necessário para o EF Core — private impede uso acidental fora do ORM
         private Appointment() { }
 
         /// <summary>

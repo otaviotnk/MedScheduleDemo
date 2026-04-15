@@ -13,8 +13,8 @@ namespace MedSchedule.Infrastructure.Identity
         {
             var claims = new List<Claim>
             {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-                new Claim(ClaimTypes.Name, user.UserName)
+                new(JwtRegisteredClaimNames.Sub, user.Id),
+                new(ClaimTypes.Name, user.UserName)
             };
 
             claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
