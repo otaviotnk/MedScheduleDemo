@@ -6,8 +6,7 @@ namespace MedSchedule.Application.Scheduling.Handlers
 {
     public sealed class GetAppointmentByIdHandler(IAppointmentRepository repository)
     {
-        public async Task<AppointmentResponse?> Handle(
-            GetAppointmentByIdQuery query, CancellationToken ct)
+        public async Task<AppointmentResponse?> Handle(GetAppointmentByIdQuery query, CancellationToken ct)
         {
             var id = AppointmentId.From(query.AppointmentId);
             var appointment = await repository.GetByIdAsync(id, ct);

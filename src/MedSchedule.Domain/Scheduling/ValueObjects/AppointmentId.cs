@@ -14,6 +14,7 @@ namespace MedSchedule.Domain.Scheduling.ValueObjects
         {
             if (value == Guid.Empty)
                 throw new DomainException("AppointmentId não pode ser vazio.");
+
             return new(value);
         }
 

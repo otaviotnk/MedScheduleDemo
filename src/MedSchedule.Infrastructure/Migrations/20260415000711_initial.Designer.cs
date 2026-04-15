@@ -14,8 +14,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MedSchedule.Infrastructure.Migrations
 {
     [DbContext(typeof(MedScheduleDbContext))]
-    [Migration("20260326014215_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260415000711_initial")]
+    partial class initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -59,7 +59,7 @@ namespace MedSchedule.Infrastructure.Migrations
                         .HasColumnName("updated_at");
 
                     b.HasKey("Id")
-                        .HasName("pk_appointments");
+                        .HasName("pK_appointments");
 
                     b.HasIndex("DoctorId")
                         .HasDatabaseName("ix_appointments_doctor_id");
@@ -95,7 +95,7 @@ namespace MedSchedule.Infrastructure.Migrations
                         .HasColumnName("workday_start");
 
                     b.HasKey("Id")
-                        .HasName("pk_doctor_schedules");
+                        .HasName("pK_doctor_schedules");
 
                     b.HasIndex("DoctorId")
                         .IsUnique()
@@ -126,7 +126,7 @@ namespace MedSchedule.Infrastructure.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("AppointmentId")
-                                .HasConstraintName("fk_appointments_appointments_id");
+                                .HasConstraintName("fK_appointments_appointments_id");
                         });
 
                     b.Navigation("TimeSlot")

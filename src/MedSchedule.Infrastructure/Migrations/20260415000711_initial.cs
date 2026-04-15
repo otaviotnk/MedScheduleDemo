@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MedSchedule.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -29,7 +29,7 @@ namespace MedSchedule.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_appointments", x => x.id);
+                    table.PrimaryKey("pK_appointments", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
@@ -44,7 +44,7 @@ namespace MedSchedule.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_doctor_schedules", x => x.id);
+                    table.PrimaryKey("pK_doctor_schedules", x => x.id);
                 });
 
             migrationBuilder.CreateIndex(

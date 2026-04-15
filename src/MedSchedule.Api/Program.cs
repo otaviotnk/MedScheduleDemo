@@ -21,22 +21,24 @@ try
     builder.Host.UseSerilog((ctx, _, config) =>
         config.ReadFrom.Configuration(ctx.Configuration));
 
+    var connectionString = builder.Configuration.GetConnectionString("MedScheduleContext");
+
     // ── EF Core ──────────────────────────────────────────────────────
     builder.Services.AddDbContext<MedScheduleDbContext>(opts =>
-        opts.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
-            .UseSnakeCaseNamingConvention());
+        opts.UseNpgsql(connectionString)
+            .UseCamelCaseNamingConvention());
 
     // ── Repositórios ─────────────────────────────────────────────────
     builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
     builder.Services.AddScoped<IDoctorScheduleRepository, DoctorScheduleRepository>();
 
+    
+
     // ── Wolverine ────────────────────────────────────────────────────
     builder.Host.UseWolverine(opts =>
     {
-        var connString = builder.Configuration.GetConnectionString("Default")!;
-
         // Outbox nativo — garante entrega dos domain events mesmo se o broker cair
-        opts.PersistMessagesWithPostgresql(connString, schemaName: "wolverine");
+        opts.PersistMessagesWithPostgresql(connectionString, schemaName: "wolverine");
 
         // Wolverine commita DbContext + outbox na mesma transação
         opts.UseEntityFrameworkCoreTransactions();
@@ -52,13 +54,17 @@ try
     builder.Services.AddOpenApi();
     builder.Services.AddWolverineHttp();
 
-    var app = builder.Build();
+    var app = builder.Build();    
 
     app.UseMiddleware<DomainExceptionMiddleware>();
     app.UseSerilogRequestLogging();
 
     if (app.Environment.IsDevelopment())
     {
+        using var migrationScope = app.Services.CreateScope();
+        var dbContext = migrationScope.ServiceProvider.GetRequiredService<MedScheduleDbContext>();
+        dbContext.Database.Migrate();
+
         app.MapOpenApi();
         app.MapScalarApiReference();
     }

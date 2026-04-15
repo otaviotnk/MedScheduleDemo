@@ -6,15 +6,7 @@ using MedSchedule.Domain.Shared;
 
 namespace MedSchedule.Application.Scheduling.Handlers;
 
-/// <summary>
-/// Wolverine descobre esse handler por convenção:
-/// qualquer classe com um método Handle(TCommand) é automaticamente registrada.
-/// Sem herança, sem interface — só o método.
-/// <summary>
-/// 
-public sealed class ScheduleAppointmentHandler(
-    IAppointmentRepository appointmentRepository,
-    IDoctorScheduleRepository doctorScheduleRepository)
+public sealed class ScheduleAppointmentHandler(IAppointmentRepository appointmentRepository, IDoctorScheduleRepository doctorScheduleRepository)
 {
     public async Task<ScheduleAppointmentResult> Handle(ScheduleAppointmentCommand command, CancellationToken ct)
     {
