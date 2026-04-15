@@ -24,6 +24,7 @@ A maioria dos projetos de portfólio com DDD aplica os padrões de forma superfi
 | Runtime | .NET 10 |
 | CQRS + Outbox | [Wolverine](https://wolverine.netlify.app/) |
 | ORM | Entity Framework Core 10 |
+| Autenticação | Identity Framework Core 10 |
 | Banco de dados | PostgreSQL 16 |
 | Documentação | Scalar + OpenAPI |
 | Logs | Serilog |
