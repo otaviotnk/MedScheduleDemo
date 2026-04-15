@@ -1,8 +1,5 @@
 ﻿using MedSchedule.Domain.Scheduling.Aggregates;
 using MedSchedule.Domain.Scheduling.ValueObjects;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MedSchedule.Domain.Scheduling.Repositories
 {
