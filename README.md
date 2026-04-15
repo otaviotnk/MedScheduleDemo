@@ -87,6 +87,9 @@ A agenda de um médico raramente ultrapassa 20 slots por dia. Uma tabela separad
 **`DomainException` → HTTP 422**
 Erros de regra de negócio são esperados e controlados. O middleware `DomainExceptionMiddleware` os converte em `422 Unprocessable Entity` com body no formato Problem Details — sem vazar stack traces, sem tratar como bug o que é fluxo normal.
 
+**Identity em DbContext/Schema Separado**
+A infraestrutura de autenticação (ASP.NET Core Identity, usuários, roles e refresh tokens) foi isolada num `IdentityDbContext` autônomo, utilizando um schema próprio (`identity`). Isso blinda o núcleo da aplicação corporativa contra um acoplamento indesejado às tabelas de gerenciamento de usuários do framework, mantendo o banco principal e o `MedScheduleDbContext` focados apenas no domínio. Isso também pavimenta o caminho para a extração do Identity para um serviço independente (SSO) no futuro, se necessário.
+
 ---
 
 ## Como rodar
@@ -135,6 +138,9 @@ Os testes cobrem o Domain diretamente — sem mocks de infraestrutura, sem banco
 
 | Método | Rota | Descrição |
 |---|---|---|
+| `POST` | `/api/auth/register` | Cria uma nova conta |
+| `POST` | `/api/auth/login` | Autentica um usuário e retorna o JWT |
+| `POST` | `/api/auth/refresh` | Atualiza o access token expirado |
 | `POST` | `/appointments` | Agenda uma consulta |
 | `GET` | `/appointments/{id}` | Busca uma consulta |
 | `POST` | `/appointments/{id}/confirm` | Confirma uma consulta |
