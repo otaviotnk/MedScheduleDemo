@@ -17,10 +17,13 @@ namespace MedSchedule.Api.Auth
             var claims = new List<Claim>
             {
                 new(JwtRegisteredClaimNames.Sub, user.Id),
-                new(ClaimTypes.Name, user.UserName)
+                new("name", user.UserName)
             };
 
-            claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
+            claims.AddRange(user.Roles.Select(role => new Claim("role", role)));
+
+            if (user.UserId.HasValue)
+                claims.Add(new Claim("user_id", user.UserId.Value.ToString()));
 
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(secretKey));

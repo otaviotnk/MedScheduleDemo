@@ -1,7 +1,9 @@
 ﻿using MedSchedule.Api.Auth;
 using MedSchedule.Api.Middleware;
 using MedSchedule.Application.Auth;
+using MedSchedule.Domain.Doctors.Repositories;
 using MedSchedule.Domain.Scheduling.Repositories;
+using MedSchedule.Infrastructure.Auth;
 using MedSchedule.Infrastructure.Identity;
 using MedSchedule.Infrastructure.Persistence;
 using MedSchedule.Infrastructure.Persistence.Repositories;
@@ -29,12 +31,10 @@ try
     var identityConnectionString = builder.Configuration.GetConnectionString("IdentityConnection");
 
     builder.Services.AddDbContext<MedScheduleDbContext>(opts =>
-        opts.UseNpgsql(connectionString)
-            .UseCamelCaseNamingConvention());
+        opts.UseNpgsql(connectionString));
 
     builder.Services.AddDbContext<IdentityDbContext>(opts =>
-        opts.UseNpgsql(identityConnectionString)
-            .UseCamelCaseNamingConvention());
+        opts.UseNpgsql(identityConnectionString));
 
     builder.Services
         .AddIdentityCore<ApplicationUser>()
@@ -46,7 +46,10 @@ try
     builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
     builder.Services.AddScoped<IDoctorScheduleRepository, DoctorScheduleRepository>();
     builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+    builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+
     builder.Services.AddScoped<ITokenService, TokenService>();
+    builder.Services.AddScoped<IProfileResolver, DoctorProfileResolver>();
 
     builder.Host.UseWolverine(opts =>
     {
@@ -66,6 +69,16 @@ try
     builder.Services.AddOpenApi();
     builder.Services.AddWolverineHttp();
 
+    builder.Services.AddCors(options =>
+    {
+        options.AddDefaultPolicy(builder =>
+        {
+            builder.AllowAnyOrigin()
+                   .AllowAnyMethod()
+                   .AllowAnyHeader();
+        });
+    });
+
     if (builder.Environment.IsDevelopment())
     {
         builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
@@ -77,13 +90,16 @@ try
 
     app.UseMiddleware<DomainExceptionMiddleware>();
     app.UseSerilogRequestLogging();
+    app.UseCors();
 
     using var contextScope = app.Services.CreateScope();
 
     if (app.Environment.IsDevelopment())
     {
         var dbContext = contextScope.ServiceProvider.GetRequiredService<MedScheduleDbContext>();
+        var identityContext = contextScope.ServiceProvider.GetRequiredService<IdentityDbContext>();
         dbContext.Database.Migrate();
+        identityContext.Database.Migrate();
 
         app.MapOpenApi();
         app.MapScalarApiReference();
@@ -91,10 +107,10 @@ try
 
     await AuthConfiguration.SeedAuthRoles(contextScope.ServiceProvider);
 
-    app.MapWolverineEndpoints();
-
     app.UseAuthentication();
     app.UseAuthorization();
+
+    app.MapWolverineEndpoints();
 
     app.Run();
 }

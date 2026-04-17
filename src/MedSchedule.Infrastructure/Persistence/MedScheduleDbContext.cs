@@ -1,4 +1,5 @@
-﻿using MedSchedule.Domain.Scheduling.Aggregates;
+﻿using MedSchedule.Domain.Doctors.Aggregates;
+using MedSchedule.Domain.Scheduling.Aggregates;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,8 @@ namespace MedSchedule.Infrastructure.Persistence
     {
         public DbSet<Appointment> Appointments => Set<Appointment>();
         public DbSet<DoctorSchedule> DoctorSchedules => Set<DoctorSchedule>();
+        public DbSet<Doctor> Doctors => Set<Doctor>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

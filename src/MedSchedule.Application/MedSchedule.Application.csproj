@@ -15,4 +15,8 @@
     <ProjectReference Include="..\MedSchedule.Domain\MedSchedule.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Doctors\Commands\" />
+  </ItemGroup>
+
 </Project>

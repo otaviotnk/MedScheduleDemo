@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 using System.Text;
 
 namespace MedSchedule.Api.Auth
@@ -29,7 +30,9 @@ namespace MedSchedule.Api.Auth
                        ValidIssuer = issuer,
                        ValidAudience = audience,
 
-                       IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
+                       IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
+
+                       RoleClaimType = ClaimTypes.Role
                    };
                });
 

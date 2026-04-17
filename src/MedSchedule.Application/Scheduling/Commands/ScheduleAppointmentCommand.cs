@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MedSchedule.Application.Scheduling.Commands
+﻿namespace MedSchedule.Application.Scheduling.Commands
 {
     // <summary>
     /// Com Wolverine não precisamos de interfaces como IRequest ou ICommand.

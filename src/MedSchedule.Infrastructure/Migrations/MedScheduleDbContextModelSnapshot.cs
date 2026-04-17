@@ -24,39 +24,68 @@ namespace MedSchedule.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("MedSchedule.Domain.Doctors.Aggregates.Doctor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CRM")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Cellphone")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Doctors");
+                });
+
             modelBuilder.Entity("MedSchedule.Domain.Scheduling.Aggregates.Appointment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uuid");
 
                     b.Property<string>("CancellationReason")
-                        .HasColumnType("text")
-                        .HasColumnName("cancellation_reason");
+                        .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("DoctorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("doctor_id");
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("patient_id");
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("status");
+                        .HasColumnType("text");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
+                        .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Id")
-                        .HasName("pK_appointments");
+                    b.HasKey("Id");
 
                     b.HasIndex("DoctorId")
                         .HasDatabaseName("ix_appointments_doctor_id");
@@ -64,41 +93,35 @@ namespace MedSchedule.Infrastructure.Migrations
                     b.HasIndex("PatientId")
                         .HasDatabaseName("ix_appointments_patient_id");
 
-                    b.ToTable("appointments", (string)null);
+                    b.ToTable("Appointments");
                 });
 
             modelBuilder.Entity("MedSchedule.Domain.Scheduling.Aggregates.DoctorSchedule", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
+                        .HasColumnType("uuid");
 
                     b.Property<IReadOnlyList<TimeSlot>>("BlockedSlots")
                         .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("blocked_slots");
+                        .HasColumnType("jsonb");
 
                     b.Property<Guid>("DoctorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("doctor_id");
+                        .HasColumnType("uuid");
 
                     b.Property<TimeOnly>("WorkdayEnd")
-                        .HasColumnType("time without time zone")
-                        .HasColumnName("workday_end");
+                        .HasColumnType("time without time zone");
 
                     b.Property<TimeOnly>("WorkdayStart")
-                        .HasColumnType("time without time zone")
-                        .HasColumnName("workday_start");
+                        .HasColumnType("time without time zone");
 
-                    b.HasKey("Id")
-                        .HasName("pK_doctor_schedules");
+                    b.HasKey("Id");
 
                     b.HasIndex("DoctorId")
                         .IsUnique()
                         .HasDatabaseName("ix_doctor_schedules_doctor_id");
 
-                    b.ToTable("doctor_schedules", (string)null);
+                    b.ToTable("DoctorSchedules");
                 });
 
             modelBuilder.Entity("MedSchedule.Domain.Scheduling.Aggregates.Appointment", b =>
@@ -106,24 +129,20 @@ namespace MedSchedule.Infrastructure.Migrations
                     b.OwnsOne("MedSchedule.Domain.Scheduling.ValueObjects.TimeSlot", "TimeSlot", b1 =>
                         {
                             b1.Property<Guid>("AppointmentId")
-                                .HasColumnType("uuid")
-                                .HasColumnName("id");
+                                .HasColumnType("uuid");
 
                             b1.Property<DateTimeOffset>("End")
-                                .HasColumnType("timestamp with time zone")
-                                .HasColumnName("timeslot_end");
+                                .HasColumnType("timestamp with time zone");
 
                             b1.Property<DateTimeOffset>("Start")
-                                .HasColumnType("timestamp with time zone")
-                                .HasColumnName("timeslot_start");
+                                .HasColumnType("timestamp with time zone");
 
                             b1.HasKey("AppointmentId");
 
-                            b1.ToTable("appointments");
+                            b1.ToTable("Appointments");
 
                             b1.WithOwner()
-                                .HasForeignKey("AppointmentId")
-                                .HasConstraintName("fK_appointments_appointments_id");
+                                .HasForeignKey("AppointmentId");
                         });
 
                     b.Navigation("TimeSlot")

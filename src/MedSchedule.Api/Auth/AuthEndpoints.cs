@@ -1,6 +1,7 @@
 ﻿using MedSchedule.Application.Auth;
 using MedSchedule.Application.Auth.Commands;
 using MedSchedule.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Wolverine;
 using Wolverine.Http;
@@ -10,9 +11,9 @@ namespace MedSchedule.Api.Auth
     public class AuthEndpoints
     {
         private const string Base = "/auth";
-        private const string UserRole = "User";
-        private readonly static string[] _allowedRoles = [AppRoles.User, AppRoles.Admin, AppRoles.Doctor, AppRoles.Patient];
+        private readonly static string[] _allowedRoles = [AppRoles.User, AppRoles.Doctor, AppRoles.Patient, AppRoles.Admin];
 
+        //[Authorize(Roles = AdminRole)]
         [WolverinePost($"{Base}/register")]
         public static async Task<IResult> Register(RegisterRequest request, UserManager<ApplicationUser> userManager)
         {
@@ -31,7 +32,7 @@ namespace MedSchedule.Api.Auth
             if (!result.Succeeded)
                 return Results.BadRequest(result.Errors);
 
-            await userManager.AddToRoleAsync(user, UserRole);
+            await userManager.AddToRoleAsync(user, AppRoles.User);
 
             return Results.Ok();
         }
@@ -42,7 +43,8 @@ namespace MedSchedule.Api.Auth
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             ITokenService tokenService,
-            IAuthRepository authRepository)
+            IAuthRepository authRepository,
+            IEnumerable<IProfileResolver> profileResolvers)
         {
             var user = await userManager.FindByEmailAsync(request.Email);
 
@@ -56,7 +58,10 @@ namespace MedSchedule.Api.Auth
 
             var roles = await userManager.GetRolesAsync(user);
 
-            var jwt = tokenService.GenerateToken(new UserTokenInfo(user.Id, user.UserName, roles.ToList()));
+            var resolver = profileResolvers.FirstOrDefault(r => roles.Contains(r.Role));
+            var userId = resolver is not null ? await resolver.ResolveAsync(user.Id) : null;
+
+            var jwt = tokenService.GenerateToken(new UserTokenInfo(user.Id, user.UserName!, [.. roles], userId));
             var refreshToken = tokenService.GenerateRefreshToken();
 
             await authRepository.AddRefreshTokenAsync(user.Id, refreshToken, DateTime.UtcNow.AddDays(7));
@@ -68,7 +73,7 @@ namespace MedSchedule.Api.Auth
             });
         }
 
-        [WolverinePost("/auth/refresh")]
+        [WolverinePost($"{Base}/refresh")]
         public static async Task<IResult> Refresh(RefreshRequest request, IMessageBus bus)
         {
             var result = await bus.InvokeAsync<AuthResult>(
@@ -80,7 +85,7 @@ namespace MedSchedule.Api.Auth
             return Results.Ok(result);
         }
 
-        [WolverinePost("/auth/logout")]
+        [WolverinePost($"{Base}/logout")]
         public static async Task<IResult> Logout(RefreshRequest request, IMessageBus bus)
         {
             await bus.InvokeAsync(new LogoutCommand(request.RefreshToken));
