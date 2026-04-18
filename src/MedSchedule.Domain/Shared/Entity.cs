@@ -3,6 +3,10 @@
     public abstract class Entity<TId> where TId : notnull
     {
         public TId Id { get; protected set; } = default!;
+        public DateTimeOffset CreatedAt { get; protected set; }
+        public int? CreatorUserId { get; protected set; }
+        public DateTimeOffset? UpdatedAt { get; protected set; }
+        public int? UpdaterUserId { get; protected set; }
 
         private readonly List<IDomainEvent> _domainEvents = [];
         public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();

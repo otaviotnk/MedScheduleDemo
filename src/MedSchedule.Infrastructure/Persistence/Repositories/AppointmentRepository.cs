@@ -1,4 +1,6 @@
-﻿using MedSchedule.Domain.Scheduling.Aggregates;
+﻿using MedSchedule.Domain.Doctors.ValueObjects;
+using MedSchedule.Domain.Patients.ValueObjects;
+using MedSchedule.Domain.Scheduling.Aggregates;
 using MedSchedule.Domain.Scheduling.Repositories;
 using MedSchedule.Domain.Scheduling.ValueObjects;
 using MedSchedule.Infrastructure.Identity;
@@ -14,7 +16,10 @@ namespace MedSchedule.Infrastructure.Persistence.Repositories
             ClaimsPrincipal claims, CancellationToken ct = default)
         {
             if (claims.IsInRole(AppRoles.Admin))
-                return await context.Appointments.ToListAsync(ct);
+                return await context.Appointments
+                    .Include(p => p.Doctor)
+                    .Include(p => p.Patient)
+                    .ToListAsync(ct);
 
             if (claims.IsInRole(AppRoles.Doctor))
             {
@@ -22,8 +27,12 @@ namespace MedSchedule.Infrastructure.Persistence.Repositories
                 if (!Guid.TryParse(doctorIdClaim, out var doctorId))
                     return [];
 
+                var doctorEntityId = DoctorId.From(doctorId);
+
                 return await context.Appointments
-                    .Where(a => a.DoctorId == doctorId)
+                    .Include(p => p.Doctor)
+                    .Include(p => p.Patient)
+                    .Where(a => a.DoctorId == doctorEntityId)
                     .ToListAsync(ct);
             }
 
@@ -33,14 +42,23 @@ namespace MedSchedule.Infrastructure.Persistence.Repositories
         public async Task<Appointment?> GetByIdAsync(
             AppointmentId id, CancellationToken ct = default) =>
             await context.Appointments
+                .Include(p => p.Doctor)
+                .Include(p => p.Patient)
+                    .ThenInclude(p=> p.Guardian)
+                .Include(p => p.Patient)
+                    .ThenInclude(p => p.Breed)
                 .FirstOrDefaultAsync(a => a.Id == id, ct);
 
         public async Task<IReadOnlyList<Appointment>> GetByPatientAsync(
-            Guid patientId, CancellationToken ct = default) =>
-            await context.Appointments
-                .Where(a => a.PatientId == patientId)
+            Guid patientId, CancellationToken ct = default)
+        {
+            var patientEntityId = PatientId.From(patientId);
+
+            return await context.Appointments
+                .Where(a => a.PatientId == patientEntityId)
                 .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync(ct);
+        }
 
         public async Task<IReadOnlyList<Appointment>> GetByDoctorAndDateAsync(
             Guid doctorId, DateOnly date, CancellationToken ct = default)
@@ -48,16 +66,20 @@ namespace MedSchedule.Infrastructure.Persistence.Repositories
             var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
             var end = date.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
 
+            var doctorEntityId = DoctorId.From(doctorId);
+
             return await context.Appointments
-                .Where(a => a.DoctorId == doctorId
+                .Where(a => a.DoctorId == doctorEntityId
                     && a.TimeSlot.Start >= start
                     && a.TimeSlot.Start <= end)
                 .OrderBy(a => a.TimeSlot.Start)
                 .ToListAsync(ct);
         }
 
-        public async Task AddAsync(Appointment appointment, CancellationToken ct = default) =>
+        public async Task AddAsync(Appointment appointment, CancellationToken ct = default)
+        {
             await context.Appointments.AddAsync(appointment, ct);
+        }
 
         public Task UpdateAsync(Appointment appointment, CancellationToken ct = default)
         {

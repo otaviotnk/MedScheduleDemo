@@ -17,6 +17,9 @@
 
   <ItemGroup>
     <Folder Include="Doctors\Commands\" />
+    <Folder Include="Guardians\Commands\" />
+    <Folder Include="Guardians\Handlers\" />
+    <Folder Include="Guardians\Queries\" />
   </ItemGroup>
 
 </Project>

@@ -21,7 +21,7 @@ namespace MedSchedule.Application.Scheduling.Handlers
             appointment.Cancel(reason, DateTimeOffset.UtcNow);
 
             var doctorSchedule = await doctorScheduleRepository
-                .GetByDoctorIdAsync(appointment.DoctorId, ct);
+                .GetByDoctorIdAsync(appointment.DoctorId.Value, ct);
 
             doctorSchedule?.ReleaseSlot(appointment.TimeSlot);
 

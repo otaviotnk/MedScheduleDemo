@@ -32,7 +32,7 @@ namespace MedSchedule.Api.Endpoints
         [WolverineGet(Base + "/{id:guid}")]
         public static async Task<IResult> GetById(Guid id, IMessageBus bus)
         {
-            var result = await bus.InvokeAsync<AppointmentResponse?>(new GetAppointmentByIdQuery(id));
+            var result = await bus.InvokeAsync<AppointmentByIdResponse?>(new GetAppointmentByIdQuery(id));
 
             return result is null
                 ? Results.NotFound()

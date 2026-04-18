@@ -24,6 +24,33 @@ namespace MedSchedule.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("MedSchedule.Domain.AnimalBreeds.Aggregates.AnimalBreed", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdaterUserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AnimalBreeds");
+                });
+
             modelBuilder.Entity("MedSchedule.Domain.Doctors.Aggregates.Doctor", b =>
                 {
                     b.Property<Guid>("Id")
@@ -39,6 +66,12 @@ namespace MedSchedule.Infrastructure.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("character varying(15)");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatorUserId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -52,6 +85,12 @@ namespace MedSchedule.Infrastructure.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdaterUserId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -59,6 +98,95 @@ namespace MedSchedule.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Doctors");
+                });
+
+            modelBuilder.Entity("MedSchedule.Domain.Guardians.Aggregates.Guardian", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CPF")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)");
+
+                    b.Property<string>("Cellphone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdaterUserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Guardians");
+                });
+
+            modelBuilder.Entity("MedSchedule.Domain.Patients.Aggregates.Patient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("BirthDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("BreedId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("GuardianId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Observations")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Species")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdaterUserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BreedId");
+
+                    b.HasIndex("GuardianId");
+
+                    b.ToTable("Patients");
                 });
 
             modelBuilder.Entity("MedSchedule.Domain.Scheduling.Aggregates.Appointment", b =>
@@ -72,6 +200,9 @@ namespace MedSchedule.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("CreatorUserId")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("uuid");
 
@@ -84,6 +215,9 @@ namespace MedSchedule.Infrastructure.Migrations
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdaterUserId")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -106,8 +240,20 @@ namespace MedSchedule.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatorUserId")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdaterUserId")
+                        .HasColumnType("integer");
 
                     b.Property<TimeOnly>("WorkdayEnd")
                         .HasColumnType("time without time zone");
@@ -124,8 +270,39 @@ namespace MedSchedule.Infrastructure.Migrations
                     b.ToTable("DoctorSchedules");
                 });
 
+            modelBuilder.Entity("MedSchedule.Domain.Patients.Aggregates.Patient", b =>
+                {
+                    b.HasOne("MedSchedule.Domain.AnimalBreeds.Aggregates.AnimalBreed", "Breed")
+                        .WithMany()
+                        .HasForeignKey("BreedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MedSchedule.Domain.Guardians.Aggregates.Guardian", "Guardian")
+                        .WithMany("Patients")
+                        .HasForeignKey("GuardianId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Breed");
+
+                    b.Navigation("Guardian");
+                });
+
             modelBuilder.Entity("MedSchedule.Domain.Scheduling.Aggregates.Appointment", b =>
                 {
+                    b.HasOne("MedSchedule.Domain.Doctors.Aggregates.Doctor", "Doctor")
+                        .WithMany("Appointments")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MedSchedule.Domain.Patients.Aggregates.Patient", "Patient")
+                        .WithMany("Appointments")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.OwnsOne("MedSchedule.Domain.Scheduling.ValueObjects.TimeSlot", "TimeSlot", b1 =>
                         {
                             b1.Property<Guid>("AppointmentId")
@@ -145,8 +322,27 @@ namespace MedSchedule.Infrastructure.Migrations
                                 .HasForeignKey("AppointmentId");
                         });
 
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Patient");
+
                     b.Navigation("TimeSlot")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MedSchedule.Domain.Doctors.Aggregates.Doctor", b =>
+                {
+                    b.Navigation("Appointments");
+                });
+
+            modelBuilder.Entity("MedSchedule.Domain.Guardians.Aggregates.Guardian", b =>
+                {
+                    b.Navigation("Patients");
+                });
+
+            modelBuilder.Entity("MedSchedule.Domain.Patients.Aggregates.Patient", b =>
+                {
+                    b.Navigation("Appointments");
                 });
 #pragma warning restore 612, 618
         }

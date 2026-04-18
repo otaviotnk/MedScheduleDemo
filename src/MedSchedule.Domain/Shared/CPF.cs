@@ -7,7 +7,7 @@ namespace MedSchedule.Domain.Shared
 {
     public sealed class CPF : ValueObject
     {
-        private static readonly Regex _pattern = new Regex(@"^\d{3}\.\d{3}\.\d{3}-\d{2}$", RegexOptions.Compiled);
+        //private static readonly Regex _pattern = new Regex(@"^\d{3}\.\d{3}\.\d{3}-\d{2}$", RegexOptions.Compiled);
 
         public string Value { get; }
 
@@ -20,7 +20,8 @@ namespace MedSchedule.Domain.Shared
 
             var digits = Regex.Replace(value, @"\D", "");
 
-            if (digits.Length != 11 || !_pattern.IsMatch(value.Trim()))
+            //TODO: Adicionar validação de CPF
+            if (digits.Length != 11)
                 throw new DomainException($"CPF inválido: '{value}'. Formato esperado: 000.000.000-00");
 
             var formatted = $"{digits[..3]}.{digits[3..6]}.{digits[6..9]}-{digits[9..]}";

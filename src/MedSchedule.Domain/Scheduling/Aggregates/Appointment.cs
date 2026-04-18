@@ -1,4 +1,8 @@
-﻿using MedSchedule.Domain.Scheduling.Events;
+﻿using MedSchedule.Domain.Doctors.Aggregates;
+using MedSchedule.Domain.Doctors.ValueObjects;
+using MedSchedule.Domain.Patients.Aggregates;
+using MedSchedule.Domain.Patients.ValueObjects;
+using MedSchedule.Domain.Scheduling.Events;
 using MedSchedule.Domain.Scheduling.ValueObjects;
 using MedSchedule.Domain.Shared;
 
@@ -8,13 +12,13 @@ namespace MedSchedule.Domain.Scheduling.Aggregates
     {
         private static readonly TimeSpan LateCancellationThreshold = TimeSpan.FromHours(24);
 
-        public Guid PatientId { get; private set; }
-        public Guid DoctorId { get; private set; }
+        public PatientId PatientId { get; private set; } = default!;
+        public Patient? Patient { get; private set; }
+        public DoctorId DoctorId { get; private set; } = default!;
+        public Doctor Doctor { get; private set; } = default!;
         public TimeSlot TimeSlot { get; private set; } = default!;
         public AppointmentStatus Status { get; private set; }
-        public CancellationReason? CancellationReason { get; private set; }
-        public DateTimeOffset CreatedAt { get; private set; }
-        public DateTimeOffset? UpdatedAt { get; private set; }
+        public CancellationReason? CancellationReason { get; private set; }                   
 
         private Appointment() { }
 
@@ -34,14 +38,17 @@ namespace MedSchedule.Domain.Scheduling.Aggregates
             if (doctorId == Guid.Empty)
                 throw new DomainException("DoctorId é obrigatório.");
 
+            var patientEntityId = PatientId.From(patientId);
+            var doctorEntityId = DoctorId.From(doctorId);
+
             if (timeSlot.IsInThePast(now))
                 throw new DomainException("Não é possível agendar uma consulta no passado.");
 
             var appointment = new Appointment
             {
                 Id = AppointmentId.New(),
-                PatientId = patientId,
-                DoctorId = doctorId,
+                PatientId = patientEntityId,
+                DoctorId = doctorEntityId,
                 TimeSlot = timeSlot,
                 Status = AppointmentStatus.Scheduled,
                 CreatedAt = now
@@ -49,7 +56,7 @@ namespace MedSchedule.Domain.Scheduling.Aggregates
 
             appointment.RaiseDomainEvent(
                 AppointmentScheduled.Create(
-                    appointment.Id.Value, patientId, doctorId, timeSlot));
+                    appointment.Id.Value, appointment.PatientId.Value, appointment.DoctorId.Value, timeSlot));
 
             return appointment;
         }
@@ -77,7 +84,7 @@ namespace MedSchedule.Domain.Scheduling.Aggregates
             UpdatedAt = now;
 
             RaiseDomainEvent(
-                AppointmentCancelled.Create(Id.Value, PatientId, reason, isLate));
+                AppointmentCancelled.Create(Id.Value, PatientId.Value, reason, isLate));
         }
 
         public void Reschedule(TimeSlot newTimeSlot, DateTimeOffset now)
@@ -114,7 +121,7 @@ namespace MedSchedule.Domain.Scheduling.Aggregates
             Status = AppointmentStatus.NoShow;
             UpdatedAt = now;
 
-            RaiseDomainEvent(PatientNoShow.Create(Id.Value, PatientId, DoctorId));
+            RaiseDomainEvent(PatientNoShow.Create(Id.Value, PatientId.Value, DoctorId.Value));
         }
 
         public void Complete(DateTimeOffset now)

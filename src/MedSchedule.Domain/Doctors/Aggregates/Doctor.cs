@@ -1,4 +1,5 @@
 ﻿using MedSchedule.Domain.Doctors.ValueObjects;
+using MedSchedule.Domain.Scheduling.Aggregates;
 using MedSchedule.Domain.Shared;
 
 namespace MedSchedule.Domain.Doctors.Aggregates
@@ -12,6 +13,8 @@ namespace MedSchedule.Domain.Doctors.Aggregates
         public CRM CRM { get; private set; } = default!;
         public DoctorStatus Status { get; private set; }
 
+        public ICollection<Appointment> Appointments { get; private set; } = [];
+        
         private Doctor() { }
 
         public static Doctor Create(string userId, string fullName, Email email, Cellphone cellphone, CRM crm)
@@ -46,6 +49,7 @@ namespace MedSchedule.Domain.Doctors.Aggregates
 
             Status = DoctorStatus.Inactive;
         }
+
         public void UpdateInfo(string fullName, Email email, Cellphone cellphone, CRM crm)
         {
             if (string.IsNullOrWhiteSpace(fullName))

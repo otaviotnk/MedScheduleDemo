@@ -20,7 +20,7 @@ namespace MedSchedule.Application.Scheduling.Handlers
             var newSlot = TimeSlot.Create(command.NewStart, command.NewEnd);
 
             var doctorSchedule = await doctorScheduleRepository
-                .GetByDoctorIdAsync(appointment.DoctorId, ct)
+                .GetByDoctorIdAsync(appointment.DoctorId.Value, ct)
                 ?? throw new InvalidOperationException("Agenda do médico não encontrada.");
 
             if (!doctorSchedule.IsAvailable(newSlot))

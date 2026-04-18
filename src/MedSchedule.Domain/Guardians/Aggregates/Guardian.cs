@@ -28,6 +28,18 @@ namespace MedSchedule.Domain.Guardians.Aggregates
             };
         }
 
+        public static Guardian Create(string fullName, string cpf)
+        {
+            if (string.IsNullOrWhiteSpace(fullName))
+                throw new DomainException("Nome é obrigatório.");
+            return new Guardian
+            {
+                Id = GuardianId.New(),
+                FullName = fullName,
+                CPF = CPF.Create(cpf)
+            };
+        }
+
         public void UpdateInfo(string fullName, string cpf, string email, string cellphone)
         {
             if (string.IsNullOrWhiteSpace(fullName))

@@ -25,8 +25,8 @@ public sealed class AppointmentTests
 
         var appointment = Appointment.Schedule(PatientId, DoctorId, slot, Now);
 
-        appointment.PatientId.Should().Be(PatientId);
-        appointment.DoctorId.Should().Be(DoctorId);
+        appointment.PatientId.Value.Should().Be(PatientId);
+        appointment.DoctorId.Value.Should().Be(DoctorId);
         appointment.Status.Should().Be(AppointmentStatus.Scheduled);
         appointment.TimeSlot.Should().Be(slot);
     }

@@ -1,7 +1,10 @@
 ﻿using MedSchedule.Api.Auth;
 using MedSchedule.Api.Middleware;
 using MedSchedule.Application.Auth;
+using MedSchedule.Domain.AnimalBreeds.Repositories;
 using MedSchedule.Domain.Doctors.Repositories;
+using MedSchedule.Domain.Guardians.Repositories;
+using MedSchedule.Domain.Patients.Repositories;
 using MedSchedule.Domain.Scheduling.Repositories;
 using MedSchedule.Infrastructure.Auth;
 using MedSchedule.Infrastructure.Identity;
@@ -47,6 +50,9 @@ try
     builder.Services.AddScoped<IDoctorScheduleRepository, DoctorScheduleRepository>();
     builder.Services.AddScoped<IAuthRepository, AuthRepository>();
     builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+    builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+    builder.Services.AddScoped<IAnimalBreedRepository, AnimalBreedRepository>();
+    builder.Services.AddScoped<IGuardianRepository, GuardianRepository>();
 
     builder.Services.AddScoped<ITokenService, TokenService>();
     builder.Services.AddScoped<IProfileResolver, DoctorProfileResolver>();

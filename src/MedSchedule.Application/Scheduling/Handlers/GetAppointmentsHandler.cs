@@ -11,11 +11,13 @@ namespace MedSchedule.Application.Scheduling.Handlers
 
             return [.. appointments.Select(p => new AppointmentResponse(
                 p.Id.Value,
-                p.PatientId,
-                p.DoctorId,
+                p.PatientId.Value,
+                p.Patient.Name,
+                p.DoctorId.Value,
+                p.Doctor.FullName,
                 p.TimeSlot.Start,
                 p.TimeSlot.End,
-                p.Status.ToString(),
+                p.Status,
                 p.CancellationReason?.Code,
                 p.CreatedAt
             ))];

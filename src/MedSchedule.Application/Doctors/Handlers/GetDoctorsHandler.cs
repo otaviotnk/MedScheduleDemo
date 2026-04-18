@@ -24,7 +24,8 @@ namespace MedSchedule.Application.Doctors.Handlers
                 d.FullName,
                 d.Cellphone.Value,
                 d.Email.Value,
-                d.CRM.Value
+                d.CRM.Value,
+                d.Status
             ))];
         }
     }
